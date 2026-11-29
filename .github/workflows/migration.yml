@@ -42,11 +42,14 @@ jobs:
 
       - name: Start Target PostgreSQL
         if: steps.check_status.outputs.already_migrated == 'false'
+        env:
+          DB_POSTGRES_PASSWORD: ${{ secrets.DB_POSTGRES_PASSWORD }}
         run: |
           docker stop mattermost || true
+          docker rm -f mattermost-postgres || true
           docker compose -f $COMPOSE_FILE up -d db-postgres
           echo "⏳ Waiting for PostgreSQL to initialize..."
-          sleep 10
+          sleep 15
 
       - name: Run pgloader (With Schema Drop for Idempotency)
         if: steps.check_status.outputs.already_migrated == 'false'
